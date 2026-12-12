@@ -1,0 +1,26 @@
+#!/bin/bash
+set -Eeuo pipefail
+
+: "${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD must be set}"
+: "${POSTGRES_MIGRATOR_PASSWORD:?POSTGRES_MIGRATOR_PASSWORD must be set}"
+
+psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+  --set=ON_ERROR_STOP=1 \
+  --set=app_password="$POSTGRES_APP_PASSWORD" \
+  --set=migrator_password="$POSTGRES_MIGRATOR_PASSWORD" <<'SQL'
+CREATE ROLE tutorm_migrator LOGIN PASSWORD :'migrator_password' NOSUPERUSER NOBYPASSRLS;
+CREATE ROLE tutorm_app LOGIN PASSWORD :'app_password' NOSUPERUSER NOBYPASSRLS;
+
+ALTER SCHEMA public OWNER TO tutorm_migrator;
+GRANT CONNECT ON DATABASE tutorm TO tutorm_migrator, tutorm_app;
+GRANT USAGE, CREATE ON SCHEMA public TO tutorm_migrator;
+GRANT USAGE ON SCHEMA public TO tutorm_app;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE tutorm_migrator IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO tutorm_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE tutorm_migrator IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO tutorm_app;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO tutorm_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO tutorm_app;
+SQL

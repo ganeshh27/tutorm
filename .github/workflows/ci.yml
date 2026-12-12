@@ -30,3 +30,7 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
+      - name: Validate production Compose configuration
+        run: docker compose --env-file .env.production.example -f compose.production.yaml config --quiet
+      - name: Build deployment containers
+        run: docker compose --env-file .env.production.example -f compose.production.yaml build api worker web
