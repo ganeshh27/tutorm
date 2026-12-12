@@ -3,6 +3,11 @@
   "description":"Multi-tenant coaching institute operating system",
   "workspaces":["apps/*"],
   "engines":{"node":">=26.0.0","npm":">=11.0.0"},
+  "allowScripts":{
+    "prisma":true,
+    "@prisma/engines":true,
+    "esbuild":true
+  },
   "scripts":{
     "dev":"concurrently -k -n api,web,worker -c blue,green,magenta \"npm:dev:api\" \"npm:dev:web\" \"npm:dev:worker\"",
     "dev:api":"npm run start:dev --workspace @tutorm/api",
