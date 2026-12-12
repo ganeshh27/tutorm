@@ -5,11 +5,12 @@ import Card from 'primevue/card';
 import Tag from 'primevue/tag';
 
 const apiStatus = ref<'checking' | 'online' | 'offline'>('checking');
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api/v1';
 
 async function checkApi(): Promise<void> {
   apiStatus.value = 'checking';
   try {
-    const response = await fetch('http://localhost:3000/api/v1/health/live');
+    const response = await fetch(`${apiBaseUrl}/health/live`);
     apiStatus.value = response.ok ? 'online' : 'offline';
   } catch {
     apiStatus.value = 'offline';
