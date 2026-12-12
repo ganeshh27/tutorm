@@ -4,7 +4,7 @@ set -Eeuo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-COMPOSE=(docker compose --env-file .env.production -f compose.production.yaml)
+COMPOSE=(docker compose --parallel 1 --env-file .env.production -f compose.production.yaml)
 
 if [[ ! -f .env.production ]]; then
   echo "Missing .env.production. Copy .env.production.example and fill in strong secrets first." >&2
