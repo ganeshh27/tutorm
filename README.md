@@ -2,62 +2,35 @@
 
 Multi-tenant coaching institute operating system.
 
-## Technology
-
-- Web: Vue 3, TypeScript, Vite, Tailwind CSS, PrimeVue
-- API: Node.js, NestJS, Fastify, TypeScript
-- Data: PostgreSQL, Prisma
-- Jobs/cache: Redis, BullMQ
-- Local infrastructure: Docker Compose
-- API contract: REST + OpenAPI
+## Technology baseline
+- Runtime: Node.js 26 LTS
+- Web: Vue 3, TypeScript, Vite, Tailwind CSS 4, PrimeVue 4
+- API: NestJS 12 with Fastify 5
+- Data: PostgreSQL 18, Prisma ORM 7
+- Background jobs/cache: Redis 8, BullMQ
 
 ## Repository layout
-
-```
-apps/
-  api/          NestJS API
-  web/          Vue application
-  worker/       BullMQ worker process
-packages/
-  config/       Shared TypeScript and lint configuration
-  contracts/    Shared API contracts and DTOs
-infra/
-  docker/       Local and deployment container assets
-docs/
-  architecture/ Architecture decisions and security model
-```
-
-## Development status
-
-This repository is being initialized in increments. The first milestone establishes the workspace, local infrastructure, API bootstrap and database foundation. Authentication, tenant membership and tenant-scoped data access will be implemented before institute-facing business modules.
-
-## Local prerequisites
-
-- Node.js 22 LTS
-- npm 10+
-- Docker Desktop / Docker Engine with Compose
+- `apps/api`: NestJS API and Prisma schema/migrations
+- `apps/web`: Vue application
+- `apps/worker`: BullMQ worker process
+- `docs`: architecture and operations documentation
 
 ## Local setup
+1. `cp .env.example .env`
+2. `docker compose up -d postgres redis`
+3. `npm install`
+4. `npm run prisma:generate`
+5. `npm run dev`
 
-```bash
-cp .env.example .env
-docker compose up -d postgres redis
-npm install
-npm run dev
-```
+API: `http://localhost:3000`; Web: `http://localhost:5173`.
+Health endpoints: `/api/v1/health/live` and `/api/v1/health/ready`.
 
-See the workspace package scripts as each application is added.
+## Database security
+The initial schema establishes tenants, global user identities, tenant memberships and branches. PostgreSQL RLS is enabled and forced on tenant-owned membership and branch records. Tenant queries must run in a transaction that sets transaction-local `app.tenant_id` only after resolving a verified hostname and authenticated membership. The production DB role must not own tables or have `BYPASSRLS`.
 
-## Security principles
+RLS is defence in depth, not a replacement for RBAC or service-level authorization.
 
-- Never trust a tenant identifier supplied by an untrusted client.
-- Resolve active tenant context from authenticated membership and verified host/domain.
-- Apply tenant scoping in application services and PostgreSQL Row Level Security (RLS).
-- Use a non-owner application database role without BYPASSRLS.
-- Keep secrets out of source control.
-- Treat file access, queues, caches, reporting and exports as tenant-isolated surfaces.
-- Use auditable, idempotent operations for financial and examination workflows.
+## Development status
+This first increment provides workspace/app shells, local PostgreSQL and Redis, an initial data model, and RLS migration. Login/session flows, tenant resolution, permission enforcement and institute modules are not complete. Do not use with production customer data yet.
 
-## Deployment
-
-Production infrastructure will be provisioned separately from this source repository. No cloud credentials or production secrets belong in Git.
+No cloud resources or production deployment are provisioned by this repository.
